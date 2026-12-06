@@ -5,6 +5,14 @@ All notable changes to the MoviesApp project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Creating or updating a genre, media type or format binds a name and description only, so a request can no longer fill in related rows (a movie nested in one was saved into the library of the user its `OwnerId` named).
+
+### Documentation
+- The OWASP statements in the READMEs, the security overview and the implementation summary now say "partial coverage" and list the known gaps. Earlier entries below (for example 3.0.0, "OWASP Top 10 Compliant") describe what was claimed at the time, not what is verified.
+
 ## [4.2.0] - 2026-10-29
 
 ### 🎨 UI Mockup — Angular and MVC on the same design

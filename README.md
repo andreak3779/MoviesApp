@@ -1,6 +1,6 @@
 # MoviesApp Monorepo
 
-MoviesApp is a secure, production-ready movie collection management system organized as a single monorepo containing three applications:
+MoviesApp is a movie collection management system organized as a single monorepo containing three applications:
 
 - Angular 22 client (with optional SSR)
 - ASP.NET Core MVC web app
