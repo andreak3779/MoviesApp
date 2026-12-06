@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MoviesApi.DTOs;
 using MoviesApiDomain.Models;
 using MoviesApiData.Repositories;
 using MoviesApi.Services;
@@ -42,30 +43,32 @@ public class MediaTypesController : ControllerBase
 
     [HttpPost]
     [Authorize(Policy = "UserOnly")]
-    public async Task<ActionResult<MediaType>> Create([FromBody] MediaType mediaType)
+    public async Task<ActionResult<MediaType>> Create([FromBody] LookupWriteDto request)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        var created = await _repository.CreateAsync(mediaType);
+        var created = await _repository.CreateAsync(
+            new MediaType { Name = request.Name, Description = request.Description });
 
         var userId = GetUserId();
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         var ua = HttpContext.Request.Headers.UserAgent.FirstOrDefault() ?? "unknown";
         await _auditLogService.LogAsync(userId, "CREATE", "MediaType", created.Id.ToString(),
-            null, mediaType, ip, ua, HttpContext.Request.Path);
+            null, request, ip, ua, HttpContext.Request.Path);
 
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     [HttpPut("{id}")]
     [Authorize(Policy = "UserOnly")]
-    public async Task<IActionResult> Update(int id, [FromBody] MediaType mediaType)
+    public async Task<IActionResult> Update(int id, [FromBody] LookupWriteDto request)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        var updated = await _repository.UpdateAsync(id, mediaType);
+        var updated = await _repository.UpdateAsync(
+            id, new MediaType { Name = request.Name, Description = request.Description });
         if (updated == null)
             return NotFound();
 
@@ -73,7 +76,7 @@ public class MediaTypesController : ControllerBase
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         var ua = HttpContext.Request.Headers.UserAgent.FirstOrDefault() ?? "unknown";
         await _auditLogService.LogAsync(userId, "UPDATE", "MediaType", id.ToString(),
-            null, mediaType, ip, ua, HttpContext.Request.Path);
+            null, request, ip, ua, HttpContext.Request.Path);
 
         return NoContent();
     }

@@ -185,6 +185,72 @@ public class LookupApiIntegrationTests : IClassFixture<MoviesApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    /// <summary>
+    /// Each lookup's navigation collection, the property a request used to be able to fill in.
+    /// </summary>
+    public static TheoryData<string, string> LookupCollections => new()
+    {
+        { "FilmGenres", "movieFilmGenres" },
+        { "MediaTypes", "movieMediaTypes" },
+        { "Formats", "movieFormats" }
+    };
+
+    [Theory]
+    [MemberData(nameof(LookupCollections))]
+    public async Task Create_IgnoresAMovieNestedInTheBody_SoItCannotLandInAnotherUsersLibrary(
+        string route, string collection)
+    {
+        var attacker = await AuthenticatedClientAsync();
+        var victim = await AuthenticatedClientAsync();
+        var me = await victim.GetFromJsonAsync<JsonElement>("/api/v1/Auth/me");
+        var victimId = me.GetProperty("id").GetString();
+
+        var body = new Dictionary<string, object?>
+        {
+            ["name"] = "Nested " + route,
+            [collection] = new[]
+            {
+                new
+                {
+                    movie = new { title = "Planted by another user", releaseYear = 2001, ownerId = victimId }
+                }
+            }
+        };
+
+        var response = await attacker.PostAsJsonAsync($"/api/v1/{route}", body);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var library = await victim.GetStringAsync("/api/v1/Movie?pageSize=50");
+        Assert.DoesNotContain("Planted by another user", library);
+    }
+
+    [Theory]
+    [MemberData(nameof(LookupRoutes))]
+    public async Task Create_StillStoresTheNameAndDescription(string route)
+    {
+        var client = await AuthenticatedClientAsync();
+
+        var response = await client.PostAsJsonAsync(
+            $"/api/v1/{route}",
+            new { name = "Stored " + route, description = "Kept" });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Stored " + route, created.GetProperty("name").GetString());
+        Assert.Equal("Kept", created.GetProperty("description").GetString());
+    }
+
+    [Theory]
+    [MemberData(nameof(LookupRoutes))]
+    public async Task Create_WithATooLongName_IsRejected(string route)
+    {
+        var client = await AuthenticatedClientAsync();
+
+        var response = await client.PostAsJsonAsync($"/api/v1/{route}", new { name = new string('x', 51) });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     // ---- helpers -------------------------------------------------------
 
     /// <summary>
