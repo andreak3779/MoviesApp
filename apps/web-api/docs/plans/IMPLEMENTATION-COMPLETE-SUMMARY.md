@@ -1,8 +1,10 @@
-# ✅ OWASP Top 10 API Security - Implementation Complete
+# OWASP Top 10 API Security - Implementation Summary
 
-## 🎉 Project Status: **COMPLETE**
+> **Correction (2026-12):** this summary was written when the plan's phases were finished and it overstates the result. Coverage is partial: shared lookups can be edited by any signed-in user, no endpoint uses the `AdminOnly` policy, and there is no explicit request-size limit. The current statement is the table in [`apps/web-api/README.md`](../../README.md).
 
-All OWASP Top 10 API Security vulnerabilities have been addressed in the MoviesApi project.
+## Project Status: plan phases complete
+
+The plan's phases were implemented. That is not the same as every OWASP API Security risk being addressed.
 
 ---
 
@@ -176,7 +178,7 @@ Already completed in Phase 2
 | **API9:2023 - Improper Inventory Management** | ✅ Fixed | API versioning, Swagger protected |
 | **API10:2023 - Unsafe Consumption of APIs** | ⚠️ N/A | No external API integrations (deferred) |
 
-**Coverage:** 8/10 (80%) - 2 items marked N/A as they don't apply to current functionality
+**Coverage:** see the correction at the top. The "Fixed" marks in this table were not all verified; API4 and API5 are partial.
 
 ---
 
@@ -367,7 +369,7 @@ export JwtSettings__SecretKey="YOUR_GENERATED_KEY"
 
 **Total Implementation Time:** ~3 hours  
 **Lines of Code Added:** ~2,500+  
-**Security Vulnerabilities Addressed:** 8/10 OWASP Top 10  
+**OWASP Top 10 API coverage:** partial (see the correction at the top)  
 **Build Status:** ✅ Successful  
 **Database Status:** ✅ Migrated  
 **Documentation:** ✅ Complete  
@@ -376,4 +378,4 @@ export JwtSettings__SecretKey="YOUR_GENERATED_KEY"
 
 **Implementation Completed:** 2026-05-18  
 **Version:** 1.0  
-**Status:** ✅ **PRODUCTION READY** (after secret key update)
+**Status:** plan phases implemented; coverage partial (see the correction at the top)

@@ -1,8 +1,8 @@
-# MoviesAPI - OWASP Top 10 Compliant Web API
+# MoviesAPI - Web API
 
 **Project Structure**: Clean Architecture with separated Domain, Data, and API layers
 
-Secure, production-ready ASP.NET Core Web API for managing movie collections with full OWASP Top 10 API Security compliance.
+ASP.NET Core Web API for managing movie collections. It covers part of the OWASP API Security Top 10 (see the table at the end, which also lists what is not covered).
 
 > **Route casing — the one thing to get right.** The movie controller is
 > named `MovieController`, so the movie route is the **singular**
@@ -49,10 +49,10 @@ MoviesApi → MoviesApiData → MoviesApiDomain
 
 ## 🔒 Security Features
 
-✅ **OWASP Top 10 API Security Compliant** (8/10 vulnerabilities addressed)
+**Partial OWASP API Security Top 10 coverage.** Not independently reviewed; see the table at the end for what is and is not covered.
 
 - JWT-based authentication with refresh tokens
-- Role-based authorization (Admin, User)
+- Roles (Admin, User) exist and the `AdminOnly` policy is defined, but no endpoint requires Admin yet
 - Object-level ownership validation
 - Rate limiting (100 req/min read, 10 req/min write)
 - Request pagination
@@ -480,10 +480,24 @@ MoviesApi/
 
 ---
 
-## 🏆 OWASP Top 10 Coverage
+## 🏆 OWASP API Security Top 10: coverage
 
-| Vulnerability | Status | Implementation |
+This is a self-assessment, not an audit. "Partial" means the control exists but has a known gap.
+
+| Vulnerability | Status | What is in place, and what is not |
 |--------------|--------|----------------|
+| API1: Broken Object Level Authorization | ✅ Movies | Movie reads, updates and deletes check the owner (tested). Genres, media types and formats are shared rows, not per-user |
+| API2: Broken Authentication | ✅ In place | JWT + refresh tokens. Not separately tested for this table |
+| API3: Broken Object Property Level Authorization | ✅ In place | Movie and lookup writes bind DTOs, so a request cannot set properties such as `OwnerId` or fill in related rows |
+| API4: Unrestricted Resource Consumption | ⚠️ Partial | Rate limiting and pagination. No explicit request-body size limit (the framework default applies) |
+| API5: Broken Function Level Authorization | ⚠️ Partial | Any signed-in user can add, rename or delete the shared genres, media types and formats. The `AdminOnly` policy is defined but no endpoint uses it |
+| API6: Unrestricted Access to Sensitive Business Flows | ⚠️ Partial | Audit logging and write rate limits; no controls specific to a business flow |
+| API7: SSRF | ⚠️ N/A | No external URL processing |
+| API8: Security Misconfiguration | ✅ In place | Security headers, CORS, Swagger off outside Development |
+| API9: Improper Inventory Management | ✅ In place | API versioning |
+| API10: Unsafe API Consumption | ⚠️ N/A | No external APIs |
+
+--------------|--------|----------------|
 | API1: Broken Object Level Authorization | ✅ Fixed | Ownership validation + GUIDs |
 | API2: Broken Authentication | ✅ Fixed | JWT + refresh tokens |
 | API3: Broken Object Property Level Authorization | ✅ Fixed | Separate DTOs |

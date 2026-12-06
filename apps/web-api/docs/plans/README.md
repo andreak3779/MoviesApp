@@ -133,12 +133,12 @@ When making changes to the security implementation:
 
 ## 🏆 Achievement
 
-These documents guided the successful implementation of **8 out of 10 OWASP Top 10 API Security vulnerabilities**, achieving **production-ready security compliance** in approximately 3 hours of implementation time.
+These documents guided the implementation of the plan's phases in approximately 3 hours. Coverage of the OWASP API Security Top 10 is partial; the current statement is the table in [`../../README.md`](../../README.md).
 
 **Completion Date:** May 18, 2026  
 **Status:** ✅ All tasks complete  
 **Build Status:** ✅ Successful  
-**Production Ready:** ✅ Yes (after secret key configuration)
+**Production Ready:** not assessed; see the coverage table in the Web API README
 
 ---
 

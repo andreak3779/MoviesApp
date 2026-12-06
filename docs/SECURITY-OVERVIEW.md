@@ -3,9 +3,9 @@
 ## 🛡️ Security Implementation Status
 
 **Last Updated:** May 18, 2026  
-**Status:** ✅ **Production Ready**
+**Status:** A learning project with partial OWASP API Security Top 10 coverage (see the table in `apps/web-api/README.md`)
 
-The MoviesApp project implements comprehensive security measures following industry best practices and OWASP Top 10 guidelines.
+The MoviesApp project implements a number of security measures and follows OWASP Top 10 guidance where noted. It has not had an independent review, and the known gaps are listed below.
 
 ---
 
@@ -13,13 +13,13 @@ The MoviesApp project implements comprehensive security measures following indus
 
 ### Web API (`apps/web-api`)
 
-**OWASP Top 10 API Security Compliant** (8/10 vulnerabilities addressed)
+**Partial OWASP API Security Top 10 coverage** (self-assessed; see `apps/web-api/README.md`)
 
 #### Authentication & Authorization
 - ✅ JWT-based authentication with 15-minute access tokens
 - ✅ Refresh token rotation (7-day expiration)
 - ✅ ASP.NET Core Identity with password policies
-- ✅ Role-based authorization (Admin, User)
+- ⚠️ Roles (Admin, User) exist and an `AdminOnly` policy is defined, but no endpoint requires Admin yet
 - ✅ Object-level ownership validation
 - ✅ Property-level authorization (separate DTOs)
 
@@ -27,8 +27,8 @@ The MoviesApp project implements comprehensive security measures following indus
 - ✅ Rate limiting: 100 req/min (read), 10 req/min (write)
 - ✅ Request pagination (max 100 items per page)
 - ✅ GUID-based resource IDs (anti-enumeration)
-- ✅ Request size limits
-- ✅ Input validation and sanitization
+- ⚠️ No explicit request-body size limit (the framework default applies)
+- ✅ Input validation (data annotations); there is no separate sanitization step
 
 #### Security Headers
 - ✅ Content-Security-Policy
@@ -52,7 +52,11 @@ The MoviesApp project implements comprehensive security measures following indus
 - ✅ HTTPS enforced in production
 - ✅ Swagger disabled in production
 
-**Documentation:** See `apps/web-api/docs/plans/IMPLEMENTATION-COMPLETE-SUMMARY.md`
+#### Known limitations
+- ⚠️ **Shared lookups are open to every signed-in user.** Genres, media types and formats are shared by all users, and any signed-in user can add, rename or delete them (the Angular manage screen relies on this). Renaming or deleting one changes what every other user sees. Restricting this would need admin accounts or per-user lists.
+- ⚠️ **No explicit request-body size limit.**
+
+**Documentation:** See `apps/web-api/docs/plans/IMPLEMENTATION-COMPLETE-SUMMARY.md` (written during the build; it overstates coverage, and the table in `apps/web-api/README.md` is the current statement)
 
 ---
 
@@ -176,16 +180,16 @@ The MoviesApp project implements comprehensive security measures following indus
 |---|--------------|--------|----------------|----------|
 | API1:2023 | Broken Object Level Authorization | ✅ Fixed | Ownership validation + GUID IDs | `MovieRepository.cs` |
 | API2:2023 | Broken Authentication | ✅ Fixed | JWT + refresh tokens | `AuthService.cs` |
-| API3:2023 | Broken Object Property Level Authorization | ✅ Fixed | Separate DTOs | `MovieDtos.cs` |
-| API4:2023 | Unrestricted Resource Consumption | ✅ Fixed | Rate limiting + pagination | `RateLimitingMiddleware.cs` |
-| API5:2023 | Broken Function Level Authorization | ✅ Fixed | Authorization policies | `Program.cs` |
-| API6:2023 | Unrestricted Access to Sensitive Business Flows | ✅ Fixed | Audit logging | `AuditLogService.cs` |
+| API3:2023 | Broken Object Property Level Authorization | ✅ In place | Separate DTOs (movies, and lookup writes) | `MovieDtos.cs`, `LookupDtos.cs` |
+| API4:2023 | Unrestricted Resource Consumption | ⚠️ Partial | Rate limiting + pagination; no explicit request-body size limit | `RateLimitingMiddleware.cs` |
+| API5:2023 | Broken Function Level Authorization | ⚠️ Partial | Signed-in policy on writes; `AdminOnly` is defined but unused, so any signed-in user can edit shared lookups | `Program.cs` |
+| API6:2023 | Unrestricted Access to Sensitive Business Flows | ⚠️ Partial | Audit logging; nothing specific to a business flow | `AuditLogService.cs` |
 | API7:2023 | Server Side Request Forgery | ⚠️ N/A | No external URL processing | - |
 | API8:2023 | Security Misconfiguration | ✅ Fixed | Security headers + CORS | `SecurityHeadersMiddleware.cs` |
 | API9:2023 | Improper Inventory Management | ✅ Fixed | API versioning | Routes use `/api/v1/` |
 | API10:2023 | Unsafe Consumption of APIs | ⚠️ N/A | No external API integrations | - |
 
-**Coverage:** 8/10 (80%) - 2 items marked N/A as they don't apply to current functionality
+**Coverage:** partial, self-assessed. Two items are not applicable and three are partial (above).
 
 ---
 
@@ -364,6 +368,5 @@ Track these metrics for security monitoring:
 
 ---
 
-**Security Status:** ✅ **PRODUCTION READY**  
-**Last Security Review:** May 18, 2026  
-**Next Scheduled Review:** August 18, 2026
+**Security Status:** partial OWASP API Security Top 10 coverage; no independent review  
+**Last updated:** December 2026
