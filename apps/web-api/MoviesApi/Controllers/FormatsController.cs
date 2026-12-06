@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MoviesApi.DTOs;
 using MoviesApiDomain.Models;
 using MoviesApiData.Repositories;
 using MoviesApi.Services;
@@ -42,30 +43,32 @@ public class FormatsController : ControllerBase
 
     [HttpPost]
     [Authorize(Policy = "UserOnly")]
-    public async Task<ActionResult<Format>> Create([FromBody] Format format)
+    public async Task<ActionResult<Format>> Create([FromBody] LookupWriteDto request)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        var created = await _repository.CreateAsync(format);
+        var created = await _repository.CreateAsync(
+            new Format { Name = request.Name, Description = request.Description });
 
         var userId = GetUserId();
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         var ua = HttpContext.Request.Headers.UserAgent.FirstOrDefault() ?? "unknown";
         await _auditLogService.LogAsync(userId, "CREATE", "Format", created.Id.ToString(),
-            null, format, ip, ua, HttpContext.Request.Path);
+            null, request, ip, ua, HttpContext.Request.Path);
 
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     [HttpPut("{id}")]
     [Authorize(Policy = "UserOnly")]
-    public async Task<IActionResult> Update(int id, [FromBody] Format format)
+    public async Task<IActionResult> Update(int id, [FromBody] LookupWriteDto request)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        var updated = await _repository.UpdateAsync(id, format);
+        var updated = await _repository.UpdateAsync(
+            id, new Format { Name = request.Name, Description = request.Description });
         if (updated == null)
             return NotFound();
 
@@ -73,7 +76,7 @@ public class FormatsController : ControllerBase
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         var ua = HttpContext.Request.Headers.UserAgent.FirstOrDefault() ?? "unknown";
         await _auditLogService.LogAsync(userId, "UPDATE", "Format", id.ToString(),
-            null, format, ip, ua, HttpContext.Request.Path);
+            null, request, ip, ua, HttpContext.Request.Path);
 
         return NoContent();
     }
