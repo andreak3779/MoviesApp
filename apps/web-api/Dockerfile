@@ -6,11 +6,8 @@ RUN dotnet publish MoviesApi/MoviesApi.csproj -c Release -f net10.0 -o /app/publ
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
-# Create a non-root user and group for the runtime. See
-# docs/SECURITY-OVERVIEW.md for the rationale.
-RUN groupadd --gid 1000 app \
-    && useradd --uid 1000 --gid 1000 --shell /usr/sbin/nologin --create-home --home-dir /home/app app \
-    && apt-get update \
+# The .NET base image already provides the non-root `app` user (APP_UID).
+RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 ENV ASPNETCORE_URLS=http://+:8080
@@ -20,7 +17,7 @@ COPY --from=build /app/publish .
 # movies.db file is created at runtime by the application.
 RUN find /app -maxdepth 2 -type f \( -name '*.db' -o -name '*.db-shm' -o -name '*.db-wal' \) -delete || true \
     && chown -R app:app /app
-USER app
+USER $APP_UID
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD curl --fail http://127.0.0.1:8080/health || exit 1
 CMD ["dotnet", "MoviesApi.dll"]
