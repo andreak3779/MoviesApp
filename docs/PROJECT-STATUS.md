@@ -32,11 +32,11 @@ defects recorded below and the feature gaps in the original brief.
 | MVC web app (`apps/mvc-web`) | ✅ On the live contract and on the UI mockup | High |
 | Angular client (`apps/angular-client`) | ✅ On the live contract and on the UI mockup | High |
 | Container / local orchestration | ✅ Working | High |
-| Tests | ✅ 345 total, all passing; 70% coverage gate per app | High |
+| Tests | ✅ 354 total, all passing; 70% coverage gate per app | High |
 | Documentation | ✅ Refreshed 2026-10-29 | High |
 
-**Test totals (verified):** Angular 92/92, Web API 144/144, MVC 109/109 —
-**345 passing, 0 failing.**
+**Test totals (verified):** Angular 92/92, Web API 153/153, MVC 109/109 —
+**354 passing, 0 failing** (2026-12-07).
 
 **Line coverage (verified):** Angular 79.07%, Web API 90.59%, MVC 93.42% —
 all above the 70% gate in `scripts/check-coverage.py`.
@@ -465,7 +465,7 @@ cd ../web-api \
 docker compose up --build
 ```
 
-Expected healthy result: all three test runs return `0` (345 tests total), all
+Expected healthy result: all three test runs return `0` (354 tests total), all
 three images build, and `curl localhost:8081/health` plus
 `curl localhost:8080/health` return `{"status":"ok"}`.
 
