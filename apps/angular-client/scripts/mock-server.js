@@ -17,6 +17,12 @@ const server = http.createServer((req, res) => {
   const parsed = url.parse(req.url, true);
   res.setHeader('Content-Type', 'application/json');
 
+  if (req.method === 'GET' && parsed.pathname === '/health') {
+    res.writeHead(200);
+    res.end(JSON.stringify({ status: 'ok' }));
+    return;
+  }
+
   if (req.method === 'GET' && parsed.pathname === '/movies') {
     res.writeHead(200);
     res.end(JSON.stringify(movies));

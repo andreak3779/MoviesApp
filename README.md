@@ -9,7 +9,7 @@ MoviesApp is a movie collection management system organized as a single monorepo
 This layout allows independent app development while keeping CI/CD, container orchestration, and contribution workflows centralized.
 
 > **Current state.** All three apps build and all three test suites are green
-> (**345 tests**: Angular 92, Web API 144, MVC 109). Every app is pointed at
+> (**354 tests**: Angular 92, Web API 153, MVC 109). Every app is pointed at
 > the live API contract, and each one is held to a **70% line-coverage gate**
 > in CI (Angular 79.07%, MVC 93.42%). The Angular client and the MVC app
 > both render the MoviesApp UI Mockup. See

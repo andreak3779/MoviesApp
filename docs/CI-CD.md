@@ -88,7 +88,7 @@ cd apps/mvc-web && dotnet restore MoviesWeb.sln && dotnet build MoviesWeb.sln --
 cd apps/web-api && dotnet restore MoviesAPI.sln && dotnet build MoviesAPI.sln --configuration Release --no-restore && dotnet test MoviesAPI.sln --configuration Release --no-build --collect:"XPlat Code Coverage" --settings MoviesApi.Tests/coverlet.runsettings --results-directory ./coverage
 ```
 
-Expected: **92** Angular tests, **109** MVC tests, **144** Web API tests — 345
+Expected: **92** Angular tests, **109** MVC tests, **153** Web API tests — 354
 passing, 0 failing, and every app above the 70% line-coverage gate.
 
 ### A known build warning
