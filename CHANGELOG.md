@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- An Azure Container Apps template and deploy script for the Web API and MVC app (`infra/azure/`). Not yet run against Azure.
+
 ### Fixed
+- All three Docker images failed to build: each tried to create a user or group ID that its base image already has. They now run as the non-root user the base image provides.
 - Creating or updating a genre, media type or format binds a name and description only, so a request can no longer fill in related rows (a movie nested in one was saved into the library of the user its `OwnerId` named).
 
 ### Documentation
